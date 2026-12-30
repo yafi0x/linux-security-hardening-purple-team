@@ -1,0 +1,31 @@
+---
+pam_target_user: "{{ ansible_user }}"
+pam_target_group: "{{ ansible_user }}"
+
+pam_faillock_deny: 4
+pam_faillock_fail_interval: 900
+pam_faillock_unlock_time: 900
+
+pam_password_minlen: 14
+pam_password_minclass: 4
+pam_password_maxrepeat: 3
+pam_password_dictcheck: 1
+pam_password_enforcing: 1
+pam_password_difok: 2
+
+pam_password_dcredit: -1
+pam_password_lcredit: -1
+pam_password_ucredit: -1
+pam_password_ocredit: -1
+
+pam_pass_max_days: 365
+pam_pass_min_days: 1
+pam_pass_warn_age: 7
+pam_account_inactive: 45
+
+pam_umask: "0027"
+
+pam_backup_directory: /var/backups/project2-pam
+
+pam_pwhistory_remember: 24
+pam_pwhistory_enforce_root: true

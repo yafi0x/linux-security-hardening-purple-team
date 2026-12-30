@@ -1,0 +1,10 @@
+---
+filesystem_tmp_vg: ubuntu-vg
+filesystem_tmp_lv: tmp
+filesystem_tmp_size: 2G
+filesystem_tmp_device: /dev/ubuntu-vg/tmp
+filesystem_tmp_mount: /tmp
+filesystem_tmp_fstype: ext4
+filesystem_tmp_options: defaults,nosuid,nodev,noexec
+filesystem_tmp_mode: "1777"
+filesystem_tmp_staging: /var/tmp/project2-tmp-staging

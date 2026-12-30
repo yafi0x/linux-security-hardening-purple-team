@@ -1,0 +1,61 @@
+---
+- name: Verify expected Project 2 target
+  ansible.builtin.assert:
+    that:
+      - ansible_facts["distribution"] == "Ubuntu"
+      - ansible_user == project2_expected_user
+      - ansible_host == project2_expected_target_ip
+    fail_msg: "Unexpected target. Refusing Fail2ban configuration."
+
+- name: Install Fail2ban
+  ansible.builtin.package:
+    name: fail2ban
+    state: present
+
+- name: Check UFW action availability
+  ansible.builtin.stat:
+    path: /etc/fail2ban/action.d/ufw.conf
+  register: fail2ban_ufw_action
+  when: not ansible_check_mode
+
+- name: Require the UFW action
+  ansible.builtin.assert:
+    that:
+      - fail2ban_ufw_action.stat.exists
+  when: not ansible_check_mode
+
+- name: Configure SSH protection
+  ansible.builtin.template:
+    src: sshd.local.j2
+    dest: /etc/fail2ban/jail.d/00-project2-sshd.local
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart Fail2ban
+
+- name: Validate Fail2ban configuration
+  ansible.builtin.command: fail2ban-client -t
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Apply Fail2ban configuration
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable and start Fail2ban
+  ansible.builtin.service:
+    name: fail2ban
+    enabled: true
+    state: started
+  when: not ansible_check_mode
+
+- name: Read SSH jail status
+  ansible.builtin.command: fail2ban-client status sshd
+  register: fail2ban_ssh_status
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Verify SSH jail is active
+  ansible.builtin.assert:
+    that:
+      - "'Status for the jail: sshd' in fail2ban_ssh_status.stdout"
+  when: not ansible_check_mode

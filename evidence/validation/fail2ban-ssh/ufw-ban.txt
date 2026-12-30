@@ -1,0 +1,27 @@
+Status: active
+
+     To                         Action      From
+     --                         ------      ----
+[ 1] Anywhere                   ALLOW OUT   Anywhere on lo             (out)
+[ 2] Anywhere on lo             ALLOW IN    Anywhere                  
+[ 3] 22/tcp on enp0s3           ALLOW IN    192.168.56.20             
+[ 4] Anywhere                   DENY IN     127.0.0.0/8               
+[ 5] 53 on lo                   ALLOW IN    Anywhere                  
+[ 6] 68/udp on enp0s8           ALLOW IN    10.0.3.2                  
+[ 7] 192.168.0.1 53/udp         ALLOW OUT   Anywhere on enp0s8         (out)
+[ 8] 192.168.0.1 53/tcp         ALLOW OUT   Anywhere on enp0s8         (out)
+[ 9] 67/udp                     ALLOW OUT   Anywhere on enp0s8         (out)
+[10] 123/udp                    ALLOW OUT   Anywhere on enp0s8         (out)
+[11] 80/tcp                     ALLOW OUT   Anywhere on enp0s8         (out)
+[12] 443/tcp                    ALLOW OUT   Anywhere on enp0s8         (out)
+[13] Anywhere (v6)              DENY IN     ::1                       
+[14] Anywhere (v6)              ALLOW OUT   Anywhere (v6) on lo        (out)
+[15] Anywhere (v6) on lo        ALLOW IN    Anywhere (v6)             
+[16] 53 (v6) on lo              ALLOW IN    Anywhere (v6)             
+[17] fd17:625c:f037:3::3 53/udp ALLOW OUT   Anywhere (v6) on enp0s8    (out)
+[18] fd17:625c:f037:3::3 53/tcp ALLOW OUT   Anywhere (v6) on enp0s8    (out)
+[19] 67/udp (v6)                ALLOW OUT   Anywhere (v6) on enp0s8    (out)
+[20] 123/udp (v6)               ALLOW OUT   Anywhere (v6) on enp0s8    (out)
+[21] 80/tcp (v6)                ALLOW OUT   Anywhere (v6) on enp0s8    (out)
+[22] 443/tcp (v6)               ALLOW OUT   Anywhere (v6) on enp0s8    (out)
+

@@ -1,0 +1,11 @@
+#
+# Project 2 - Managed common authentication stack
+#
+
+auth required pam_faillock.so preauth
+auth [success=1 default=bad] pam_unix.so try_first_pass
+auth [default=die] pam_faillock.so authfail
+auth sufficient pam_faillock.so authsucc
+auth requisite pam_deny.so
+auth required pam_permit.so
+auth optional pam_cap.so

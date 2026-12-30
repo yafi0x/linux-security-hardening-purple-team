@@ -1,0 +1,2 @@
+----
+type=USER_LOGIN msg=audit(12/30/2026 07:03:02.924:690) : pid=1575 uid=root auid=unset ses=unset subj=unconfined msg='op=login acct=annonoymous exe=/usr/sbin/sshd hostname=? addr=192.168.56.20 terminal=sshd res=failed' 

@@ -1,0 +1,33 @@
+---
+firewall_ssh_source: "{{ project2_attacker_ip }}"
+firewall_ssh_interface: "enp0s3"
+firewall_ssh_port: "22"
+firewall_ssh_protocol: "tcp"
+firewall_enable_ipv6: true
+
+firewall_rules:
+  # Loopback
+  - { rule: allow, interface_in: lo }
+  - { rule: allow, interface_out: lo }
+  - { rule: allow, interface_in: lo, port: "53" }
+
+  # Loopback spoofing protection
+  - { rule: deny, direction: in, from_ip: "127.0.0.0/8" }
+  - { rule: deny, direction: in, from_ip: "::1" }
+
+  # NAT gateway DHCP
+  - { rule: allow, interface_in: enp0s8, from_ip: "10.0.3.2", port: "68", proto: udp }
+
+  # IPv4 DNS
+  - { rule: allow, interface_out: enp0s8, to_ip: "192.168.0.1", port: "53", proto: udp }
+  - { rule: allow, interface_out: enp0s8, to_ip: "192.168.0.1", port: "53", proto: tcp }
+
+  # IPv6 DNS
+  - { rule: allow, interface_out: enp0s8, to_ip: "fd17:625c:f037:3::3", port: "53", proto: udp }
+  - { rule: allow, interface_out: enp0s8, to_ip: "fd17:625c:f037:3::3", port: "53", proto: tcp }
+
+  # DHCP, NTP, HTTP and HTTPS egress
+  - { rule: allow, interface_out: enp0s8, port: "67", proto: udp }
+  - { rule: allow, interface_out: enp0s8, port: "123", proto: udp }
+  - { rule: allow, interface_out: enp0s8, port: "80", proto: tcp }
+  - { rule: allow, interface_out: enp0s8, port: "443", proto: tcp }

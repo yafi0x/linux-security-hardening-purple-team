@@ -1,0 +1,68 @@
+---
+- name: Capture Ubuntu clean baseline
+  hosts: ubuntu_test
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Record system identity
+      ansible.builtin.debug:
+        msg:
+          - "Hostname: {{ ansible_hostname }}"
+          - "OS: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+          - "Kernel: {{ ansible_kernel }}"
+          - "Architecture: {{ ansible_architecture }}"
+
+    - name: Capture service states
+      ansible.builtin.shell: |
+        for service in ssh auditd ufw apparmor rsyslog systemd-timesyncd; do
+          printf '%-22s' "$service"
+          systemctl is-active "$service" 2>/dev/null || true
+        done
+      args:
+        executable: /bin/bash
+      register: service_states
+      changed_when: false
+
+    - name: Display service states
+      ansible.builtin.debug:
+        var: service_states.stdout_lines
+
+    - name: Capture filesystem mounts
+      ansible.builtin.command: findmnt
+      register: mounts
+      changed_when: false
+
+    - name: Display filesystem mounts
+      ansible.builtin.debug:
+        var: mounts.stdout_lines
+
+    - name: Capture firewall status
+      ansible.builtin.command: ufw status verbose
+      register: firewall
+      changed_when: false
+      failed_when: false
+
+    - name: Display firewall status
+      ansible.builtin.debug:
+        var: firewall.stdout_lines
+
+    - name: Capture SSH effective settings
+      ansible.builtin.command: sshd -T
+      register: ssh_effective
+      changed_when: false
+      failed_when: false
+
+    - name: Display important SSH settings
+      ansible.builtin.debug:
+        msg: "{{ ssh_effective.stdout_lines | select('match', '^(permitrootlogin|passwordauthentication|pubkeyauthentication|permitemptypasswords|loglevel) ') | list }}"
+
+    - name: Capture selected kernel parameters
+      ansible.builtin.command: sysctl fs.suid_dumpable net.ipv4.ip_forward net.ipv4.conf.all.rp_filter
+      register: kernel_settings
+      changed_when: false
+      failed_when: false
+
+    - name: Display kernel parameters
+      ansible.builtin.debug:
+        var: kernel_settings.stdout_lines

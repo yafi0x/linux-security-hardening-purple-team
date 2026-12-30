@@ -1,0 +1,71 @@
+---
+- name: Set CIS IPv4 and IPv6 sysctl values
+  ansible.builtin.sysctl:
+    name: "{{ item.name }}"
+    value: "{{ item.value }}"
+    state: present
+    sysctl_file: /etc/sysctl.d/99-project2-cis.conf
+    reload: true
+  loop:
+    - { name: 'net.ipv4.tcp_syncookies', value: '1' }
+    - { name: 'net.ipv4.ip_forward', value: '0' }
+    - { name: 'net.ipv6.conf.all.accept_ra', value: '0' }
+    - { name: 'net.ipv6.conf.default.accept_ra', value: '0' }
+    - { name: 'net.ipv6.conf.all.accept_source_route', value: '0' }
+    - { name: 'net.ipv6.conf.default.accept_source_route', value: '0' }
+    - { name: 'net.ipv6.conf.all.forwarding', value: '0' }
+
+- name: Configure secure shared memory mount
+  ansible.posix.mount:
+    path: /dev/shm
+    src: tmpfs
+    fstype: tmpfs
+    opts: defaults,nosuid,nodev,noexec,mode=1777
+    state: mounted
+
+- name: Disable unnecessary filesystem and USB modules
+  ansible.builtin.copy:
+    dest: /etc/modprobe.d/project2-cis-blacklist.conf
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      install cramfs /bin/false
+      blacklist cramfs
+      install freevxfs /bin/false
+      blacklist freevxfs
+      install hfs /bin/false
+      blacklist hfs
+      install hfsplus /bin/false
+      blacklist hfsplus
+      install jffs2 /bin/false
+      blacklist jffs2
+      install usb-storage /bin/false
+      blacklist usb-storage
+
+- name: Restrict cron directory permissions
+  ansible.builtin.file:
+    path: "{{ item }}"
+    owner: root
+    group: root
+    mode: '0700'
+  loop:
+    - /etc/cron.d
+    - /etc/cron.daily
+    - /etc/cron.hourly
+    - /etc/cron.monthly
+    - /etc/cron.weekly
+
+- name: Restrict crontab permissions
+  ansible.builtin.file:
+    path: /etc/crontab
+    owner: root
+    group: root
+    mode: '0600'
+
+- name: Restrict SSH daemon configuration permissions
+  ansible.builtin.file:
+    path: /etc/ssh/sshd_config
+    owner: root
+    group: root
+    mode: '0600'

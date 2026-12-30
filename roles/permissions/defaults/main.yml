@@ -1,0 +1,16 @@
+---
+permissions_target_user: "{{ ansible_user }}"
+permissions_target_group: "{{ ansible_user }}"
+
+permissions_user_init_files:
+  - /home/{{ ansible_user }}/.profile
+  - /home/{{ ansible_user }}/.bashrc
+  - /home/{{ ansible_user }}/.bash_logout
+
+permissions_root_path_directories:
+  - /usr/local/sbin
+  - /usr/local/bin
+  - /usr/sbin
+  - /usr/bin
+  - /bin
+  - /sbin

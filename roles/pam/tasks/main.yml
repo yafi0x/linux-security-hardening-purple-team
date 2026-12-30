@@ -1,0 +1,106 @@
+---
+- name: Install PAM password quality module
+  ansible.builtin.apt:
+    name: libpam-pwquality
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Create PAM backup directory
+  ansible.builtin.file:
+    path: "{{ pam_backup_directory }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Configure PAM password quality policy
+  ansible.builtin.template:
+    src: pwquality.conf.j2
+    dest: /etc/security/pwquality.conf
+    owner: root
+    group: root
+    mode: "0644"
+    backup: true
+
+- name: Configure PAM failed authentication policy
+  ansible.builtin.template:
+    src: faillock.conf.j2
+    dest: /etc/security/faillock.conf
+    owner: root
+    group: root
+    mode: "0644"
+    backup: true
+
+- name: Configure PAM common authentication stack
+  ansible.builtin.template:
+    src: common-auth.j2
+    dest: /etc/pam.d/common-auth
+    owner: root
+    group: root
+    mode: "0644"
+    backup: true
+
+
+- name: Read current password aging fields
+  ansible.builtin.getent:
+    database: shadow
+    key: "{{ pam_target_user }}"
+  register: pam_shadow_entry
+  no_log: true
+
+- name: Configure password aging for target user
+  ansible.builtin.command:
+    argv:
+      - chage
+      - -m
+      - "{{ pam_pass_min_days | string }}"
+      - -M
+      - "{{ pam_pass_max_days | string }}"
+      - -W
+      - "{{ pam_pass_warn_age | string }}"
+      - -I
+      - "{{ pam_account_inactive | string }}"
+      - "{{ pam_target_user }}"
+  when: >
+    (pam_shadow_entry.ansible_facts.getent_shadow[pam_target_user][2] | int) != (pam_pass_min_days | int)
+    or (pam_shadow_entry.ansible_facts.getent_shadow[pam_target_user][3] | int) != (pam_pass_max_days | int)
+    or (pam_shadow_entry.ansible_facts.getent_shadow[pam_target_user][4] | int) != (pam_pass_warn_age | int)
+    or (pam_shadow_entry.ansible_facts.getent_shadow[pam_target_user][5] | int) != (pam_account_inactive | int)
+
+- name: Configure secure PAM session umask
+  ansible.builtin.lineinfile:
+    path: "{{ item }}"
+    regexp: '^\s*session\s+optional\s+pam_umask\.so'
+    line: "session optional pam_umask.so umask={{ pam_umask }} nousergroups"
+    backup: true
+  loop:
+    - /etc/pam.d/common-session
+    - /etc/pam.d/common-session-noninteractive
+
+- name: Configure PAM password history stack
+  ansible.builtin.template:
+    src: common-password.j2
+    dest: /etc/pam.d/common-password
+    owner: root
+    group: root
+    mode: "0644"
+    backup: true
+
+- name: Configure password aging defaults
+  ansible.builtin.lineinfile:
+    path: /etc/login.defs
+    regexp: '^{{ item.key }}\s+'
+    line: '{{ item.key }} {{ item.value }}'
+    backup: true
+  loop:
+    - { key: PASS_MAX_DAYS, value: 365 }
+    - { key: PASS_MIN_DAYS, value: 1 }
+    - { key: PASS_WARN_AGE, value: 7 }
+
+- name: Configure default account inactivity period
+  ansible.builtin.lineinfile:
+    path: /etc/default/useradd
+    regexp: '^#?\s*INACTIVE='
+    line: 'INACTIVE={{ pam_account_inactive }}'
+    backup: true

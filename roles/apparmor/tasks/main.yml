@@ -1,0 +1,75 @@
+---
+- name: Verify expected Ansible target
+  ansible.builtin.assert:
+    that:
+      - ansible_facts["distribution"] == "Ubuntu"
+      - ansible_facts["architecture"] == "x86_64"
+      - ansible_host == project2_expected_target_ip
+    fail_msg: "Unexpected target. Refusing to configure AppArmor."
+
+- name: Install AppArmor packages
+  ansible.builtin.package:
+    name: "{{ apparmor_required_packages }}"
+    state: present
+
+- name: Ensure AppArmor service is enabled and started
+  ansible.builtin.systemd_service:
+    name: apparmor
+    enabled: true
+    state: started
+  when: not ansible_check_mode
+
+- name: Verify AppArmor kernel module is loaded
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/test
+      - -r
+      - /sys/module/apparmor/parameters/enabled
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Read AppArmor kernel module status
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/cat
+      - /sys/module/apparmor/parameters/enabled
+  register: apparmor_module_status
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Verify AppArmor kernel module is enabled
+  ansible.builtin.assert:
+    that:
+      - apparmor_module_status.stdout | trim == "Y"
+    fail_msg: "AppArmor kernel module is not enabled."
+    success_msg: "AppArmor kernel module is enabled."
+  when: not ansible_check_mode
+
+- name: Read rsyslog AppArmor process confinement
+  ansible.builtin.shell: |
+    pid="$(pgrep -xo rsyslogd)" || exit 1
+    cat "/proc/${pid}/attr/current"
+  args:
+    executable: /bin/bash
+  register: rsyslog_apparmor_label
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Verify rsyslog is running under AppArmor enforcement
+  ansible.builtin.assert:
+    that:
+      - "'rsyslogd' in rsyslog_apparmor_label.stdout"
+      - "'enforce' in rsyslog_apparmor_label.stdout"
+    fail_msg: "rsyslog is not running under its enforced AppArmor profile."
+    success_msg: "rsyslog is running under its enforced AppArmor profile."
+  when: not ansible_check_mode
+
+- name: Validate AppArmor profile syntax
+  ansible.builtin.command:
+    argv:
+      - /usr/sbin/apparmor_parser
+      - --skip-kernel-load
+      - --names
+      - /etc/apparmor.d/usr.sbin.rsyslogd
+  changed_when: false
+  when: not ansible_check_mode

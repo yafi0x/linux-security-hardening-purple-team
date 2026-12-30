@@ -1,0 +1,7 @@
+---
+apparmor_required_packages:
+  - apparmor
+  - apparmor-utils
+
+apparmor_required_enforced_profiles:
+  - rsyslogd

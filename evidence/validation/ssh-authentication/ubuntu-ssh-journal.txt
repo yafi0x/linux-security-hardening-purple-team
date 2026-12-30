@@ -1,0 +1,3 @@
+Dec 30 07:00:21 ubuntu sshd[1521]: Invalid user project2_detection_probe from 192.168.56.20 port 43782
+Dec 30 07:00:22 ubuntu sshd[1521]: Connection closed by invalid user project2_detection_probe 192.168.56.20 port 43782 [preauth]
+Dec 30 07:03:02 ubuntu sshd[1575]: Connection closed by authenticating user annonoymous 192.168.56.20 port 59820 [preauth]

@@ -1,0 +1,51 @@
+---
+- name: Verify GRUB password hash is available
+  ansible.builtin.assert:
+    that:
+      - vault_grub_password_hash is defined
+      - vault_grub_password_hash | length > 0
+    fail_msg: "GRUB password hash is missing from Ansible Vault."
+  no_log: true
+
+- name: Install GRUB superuser configuration
+  ansible.builtin.template:
+    src: 01_users.j2
+    dest: "{{ grub_custom_script }}"
+    owner: root
+    group: root
+    mode: "{{ grub_custom_mode }}"
+    backup: true
+  no_log: true
+
+- name: Allow password-free boot entries while protecting GRUB administration
+  ansible.builtin.lineinfile:
+    path: "{{ grub_linux_script }}"
+    regexp: '^CLASS='
+    line: 'CLASS="--class gnu-linux --class gnu --class os --unrestricted"'
+    backup: true
+
+- name: Restrict GRUB configuration permissions
+  ansible.builtin.file:
+    path: /boot/grub/grub.cfg
+    owner: root
+    group: root
+    mode: "{{ grub_config_mode }}"
+
+- name: Restrict custom GRUB script permissions
+  ansible.builtin.file:
+    path: /etc/grub.d/40_custom
+    owner: root
+    group: root
+    mode: "0700"
+
+
+- name: Disable GRUB recovery menu entries
+  ansible.builtin.lineinfile:
+    path: /etc/default/grub
+    regexp: '^GRUB_DISABLE_RECOVERY='
+    line: 'GRUB_DISABLE_RECOVERY=true'
+    backup: true
+
+- name: Regenerate GRUB after recovery restriction
+  ansible.builtin.command: update-grub
+  changed_when: false

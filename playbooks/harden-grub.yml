@@ -1,0 +1,6 @@
+---
+- name: Apply Project 2 GRUB hardening
+  hosts: ubuntu_test
+  become: true
+  roles:
+    - grub

@@ -1,0 +1,8 @@
+---
+- name: Apply Project 2 AppArmor hardening
+  hosts: ubuntu_test
+  become: true
+  gather_facts: true
+
+  roles:
+    - apparmor

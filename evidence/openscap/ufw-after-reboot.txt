@@ -1,0 +1,37 @@
+Tue Dec 29 05:14:08 AM UTC 2026
+===== BOOT TIME =====
+2026-12-29 04:36:38
+===== UFW ENABLED =====
+enabled
+===== FIREWALL STATUS =====
+Status: active
+Logging: on (low)
+Default: deny (incoming), deny (outgoing), disabled (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+Anywhere on lo             ALLOW IN    Anywhere                  
+22/tcp on enp0s3           ALLOW IN    192.168.56.20             
+Anywhere                   DENY IN     127.0.0.0/8               
+53 on lo                   ALLOW IN    Anywhere                  
+68/udp on enp0s8           ALLOW IN    10.0.3.2                  
+Anywhere (v6)              DENY IN     ::1                       
+Anywhere (v6) on lo        ALLOW IN    Anywhere (v6)             
+53 (v6) on lo              ALLOW IN    Anywhere (v6)             
+
+Anywhere                   ALLOW OUT   Anywhere on lo            
+192.168.0.1 53/udp         ALLOW OUT   Anywhere on enp0s8        
+192.168.0.1 53/tcp         ALLOW OUT   Anywhere on enp0s8        
+67/udp                     ALLOW OUT   Anywhere on enp0s8        
+123/udp                    ALLOW OUT   Anywhere on enp0s8        
+80/tcp                     ALLOW OUT   Anywhere on enp0s8        
+443/tcp                    ALLOW OUT   Anywhere on enp0s8        
+Anywhere (v6)              ALLOW OUT   Anywhere (v6) on lo       
+fd17:625c:f037:3::3 53/udp ALLOW OUT   Anywhere (v6) on enp0s8   
+fd17:625c:f037:3::3 53/tcp ALLOW OUT   Anywhere (v6) on enp0s8   
+67/udp (v6)                ALLOW OUT   Anywhere (v6) on enp0s8   
+123/udp (v6)               ALLOW OUT   Anywhere (v6) on enp0s8   
+80/tcp (v6)                ALLOW OUT   Anywhere (v6) on enp0s8   
+443/tcp (v6)               ALLOW OUT   Anywhere (v6) on enp0s8   
+

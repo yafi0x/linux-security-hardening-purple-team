@@ -1,0 +1,7 @@
+---
+grub_superuser: boot
+grub_custom_script: /etc/grub.d/01_users
+grub_linux_script: /etc/grub.d/10_linux
+grub_custom_mode: "0700"
+grub_linux_mode: "0755"
+grub_config_mode: "0600"

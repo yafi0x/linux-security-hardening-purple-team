@@ -1,0 +1,38 @@
+---
+- name: Install AIDE
+  ansible.builtin.apt:
+    name: aide
+    state: present
+    update_cache: true
+
+- name: Check existing AIDE database
+  ansible.builtin.stat:
+    path: /var/lib/aide/aide.db
+  register: aide_database
+
+- name: Initialize AIDE database when missing or empty
+  ansible.builtin.command:
+    argv:
+      - aideinit
+      - -y
+      - -f
+  when: not aide_database.stat.exists or (aide_database.stat.size | default(0) | int == 0)
+
+- name: Verify AIDE database exists and is non-empty
+  ansible.builtin.stat:
+    path: /var/lib/aide/aide.db
+  register: aide_database_final
+
+- name: Require a valid non-empty AIDE database
+  ansible.builtin.assert:
+    that:
+      - aide_database_final.stat.exists
+      - aide_database_final.stat.size | int > 0
+    fail_msg: "AIDE database is missing or empty."
+
+- name: Set AIDE database ownership and permissions
+  ansible.builtin.file:
+    path: /var/lib/aide/aide.db
+    owner: root
+    group: root
+    mode: '0600'

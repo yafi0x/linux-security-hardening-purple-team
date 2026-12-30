@@ -1,0 +1,5 @@
+#!/bin/sh
+cat <<'GRUB_USERS'
+set superusers="{{ grub_superuser }}"
+password_pbkdf2 {{ grub_superuser }} {{ vault_grub_password_hash }}
+GRUB_USERS

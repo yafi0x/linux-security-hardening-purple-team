@@ -1,0 +1,113 @@
+---
+- name: Verify expected Ansible target
+  ansible.builtin.assert:
+    that:
+      - ansible_facts["distribution"] == "Ubuntu"
+      - ansible_facts["architecture"] == "x86_64"
+      - ansible_host == project2_expected_target_ip
+    fail_msg: "Unexpected target. Refusing to apply sysctl hardening."
+
+- name: Install persistent Project 2 sysctl configuration
+  ansible.builtin.copy:
+    dest: /etc/sysctl.d/70-project2-kernel-hardening.conf
+    owner: root
+    group: root
+    mode: '0644'
+    backup: true
+    content: |
+      # Project 2 - Linux Security Hardening & Purple Team Validation
+      # Managed by Ansible
+
+      # Kernel protections
+      fs.suid_dumpable = 0
+      kernel.dmesg_restrict = 1
+      kernel.kptr_restrict = 2
+      kernel.randomize_va_space = 2
+      kernel.yama.ptrace_scope = 1
+
+      # IPv4 network protections
+      net.ipv4.conf.all.accept_source_route = 0
+      net.ipv4.conf.default.accept_source_route = 0
+      net.ipv4.conf.all.accept_redirects = 0
+      net.ipv4.conf.default.accept_redirects = 0
+      net.ipv4.conf.all.secure_redirects = 0
+      net.ipv4.conf.default.secure_redirects = 0
+      net.ipv4.conf.all.send_redirects = 0
+      net.ipv4.conf.default.send_redirects = 0
+      net.ipv4.conf.all.log_martians = 1
+      net.ipv4.conf.default.log_martians = 1
+      net.ipv4.conf.enp0s3.log_martians = 1
+      net.ipv4.conf.enp0s8.log_martians = 1
+      net.ipv4.conf.lo.log_martians = 1
+
+      # Strict reverse-path filtering (CIS benchmark requirement)
+      net.ipv4.conf.all.rp_filter = 1
+      net.ipv4.conf.default.rp_filter = 1
+
+      # IPv6 protections; Router Advertisements remain enabled
+      net.ipv6.conf.all.accept_redirects = 0
+      net.ipv6.conf.default.accept_redirects = 0
+
+- name: Apply persistent sysctl configuration
+  ansible.builtin.command: sysctl --system
+  register: sysctl_apply
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Read effective sysctl values
+  ansible.builtin.command:
+    argv:
+      - sysctl
+      - -n
+      - "{{ item.name }}"
+  loop: "{{ project2_sysctl_settings }}"
+  register: sysctl_effective
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Verify effective sysctl values
+  ansible.builtin.assert:
+    that:
+      - item.stdout | trim == project2_sysctl_settings[index].value
+    fail_msg: >-
+      Sysctl verification failed for {{ project2_sysctl_settings[index].name }}.
+      Expected {{ project2_sysctl_settings[index].value }},
+      received {{ item.stdout | trim }}.
+    success_msg: "All configured sysctl values are effective."
+  loop: "{{ sysctl_effective.results }}"
+  loop_control:
+    index_var: index
+    label: "{{ project2_sysctl_settings[index].name }}"
+  when: not ansible_check_mode
+
+- name: Install post-Apport sysctl service
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/project2-sysctl-after-apport.service
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      [Unit]
+      Description=Reapply Project 2 sysctl hardening after Apport
+      After=apport.service network-online.target
+      Wants=network-online.target
+
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/sbin/sysctl --load=/etc/sysctl.d/70-project2-kernel-hardening.conf
+      RemainAfterExit=yes
+
+      [Install]
+      WantedBy=multi-user.target
+  register: project2_sysctl_service
+
+- name: Reload systemd after service installation
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+  when: project2_sysctl_service.changed
+
+- name: Enable and start post-Apport sysctl service
+  ansible.builtin.systemd_service:
+    name: project2-sysctl-after-apport.service
+    enabled: true
+    state: started

@@ -1,0 +1,8 @@
+---
+- name: Apply Project 2 firewall hardening
+  hosts: ubuntu_test
+  become: true
+  gather_facts: true
+
+  roles:
+    - firewall

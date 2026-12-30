@@ -1,0 +1,92 @@
+---
+- name: Check whether /tmp is already a separate mount
+  ansible.builtin.command:
+    argv:
+      - findmnt
+      - --mountpoint
+      - /tmp
+      - -n
+      - -o
+      - SOURCE
+  register: filesystem_tmp_mount_check
+  changed_when: false
+  failed_when: filesystem_tmp_mount_check.rc not in [0, 1]
+
+- name: Resolve existing /tmp mount device
+  ansible.builtin.command:
+    argv:
+      - readlink
+      - -f
+      - "{{ filesystem_tmp_device }}"
+  register: filesystem_tmp_expected_real
+  changed_when: false
+
+- name: Resolve actual /tmp mount device
+  ansible.builtin.command:
+    argv:
+      - readlink
+      - -f
+      - "{{ filesystem_tmp_mount_check.stdout | trim }}"
+  register: filesystem_tmp_actual_real
+  changed_when: false
+  when: filesystem_tmp_mount_check.rc == 0
+
+- name: Refuse an unexpected existing /tmp mount
+  ansible.builtin.assert:
+    that:
+      - >
+        filesystem_tmp_mount_check.rc == 1 or
+        filesystem_tmp_actual_real.stdout | trim ==
+        filesystem_tmp_expected_real.stdout | trim
+    fail_msg: "Unexpected device mounted at /tmp. Aborting."
+- name: Create dedicated /tmp logical volume
+  community.general.lvol:
+    vg: "{{ filesystem_tmp_vg }}"
+    lv: "{{ filesystem_tmp_lv }}"
+    size: "{{ filesystem_tmp_size }}"
+    state: present
+
+- name: Check filesystem signature
+  ansible.builtin.command:
+    argv:
+      - blkid
+      - -o
+      - value
+      - -s
+      - TYPE
+      - "{{ filesystem_tmp_device }}"
+  register: filesystem_tmp_signature
+  changed_when: false
+  failed_when: filesystem_tmp_signature.rc not in [0, 2]
+
+- name: Refuse unexpected filesystem type
+  ansible.builtin.assert:
+    that:
+      - filesystem_tmp_signature.stdout | trim in ['', filesystem_tmp_fstype]
+    fail_msg: "Unexpected filesystem detected. Refusing to format."
+
+- name: Create ext4 filesystem if absent
+  community.general.filesystem:
+    fstype: "{{ filesystem_tmp_fstype }}"
+    dev: "{{ filesystem_tmp_device }}"
+    force: false
+  when: filesystem_tmp_signature.stdout | trim == ''
+
+- name: Configure persistent /tmp mount
+  ansible.posix.mount:
+    path: "{{ filesystem_tmp_mount }}"
+    src: "{{ filesystem_tmp_device }}"
+    fstype: "{{ filesystem_tmp_fstype }}"
+    opts: "{{ filesystem_tmp_options }}"
+    dump: "0"
+    passno: "2"
+    state: present
+
+- name: Configure /tmp permissions at boot
+  ansible.builtin.copy:
+    dest: /etc/tmpfiles.d/project2-tmp.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      d /tmp 1777 root root -

@@ -1,0 +1,36 @@
+# Ansible secrets
+inventory/group_vars/**/vault.yml
+.vault_password
+vault-password-file
+
+# Local inventory
+inventory/hosts.ini
+
+# Runtime output
+logs/
+*.retry
+
+# Backup and editor files
+*.backup-*
+*.bak
+*.swp
+*~
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Raw validation evidence is ignored by default; explicitly reviewed evidence is published.
+evidence/validation/*
+!evidence/validation/ssh-authentication/
+evidence/validation/ssh-authentication/*
+!evidence/validation/ssh-authentication/kali-invalid-user-ssh.txt
+!evidence/validation/ssh-authentication/ubuntu-invalid-user-audit.txt
+!evidence/validation/ssh-authentication/kali-failed-publickey.txt
+!evidence/validation/ssh-authentication/ubuntu-failed-publickey-audit.txt
+!evidence/validation/ssh-authentication/ubuntu-ssh-journal.txt
+!evidence/validation/ssh-authentication/ubuntu-authlog-invalid-user.txt
+!evidence/validation/fail2ban-ssh/
+!evidence/validation/fail2ban-ssh/*

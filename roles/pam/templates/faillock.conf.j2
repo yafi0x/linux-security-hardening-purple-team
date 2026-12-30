@@ -1,0 +1,8 @@
+# Project 2 - Failed authentication protection
+# Managed by Ansible
+
+deny = {{ pam_faillock_deny }}
+fail_interval = {{ pam_faillock_fail_interval }}
+unlock_time = {{ pam_faillock_unlock_time }}
+audit
+silent

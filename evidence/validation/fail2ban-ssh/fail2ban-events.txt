@@ -1,0 +1,2 @@
+2026-12-30 08:25:45,163 fail2ban.actions        [15934]: NOTICE  [sshd] Ban 192.168.56.20
+2026-12-30 08:26:44,552 fail2ban.actions        [15934]: NOTICE  [sshd] Unban 192.168.56.20

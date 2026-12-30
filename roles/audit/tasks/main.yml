@@ -1,0 +1,69 @@
+---
+- name: Verify expected SSH account
+  ansible.builtin.assert:
+    that:
+      - ansible_user == project2_expected_user
+      - ansible_facts["architecture"] == "x86_64"
+    fail_msg: "Unexpected target account or architecture."
+
+- name: Install auditd packages
+  ansible.builtin.package:
+    name:
+      - auditd
+      - audispd-plugins
+    state: present
+
+- name: Install Project 2 persistent audit rules
+  ansible.builtin.template:
+    src: 50-project2.rules.j2
+    dest: /etc/audit/rules.d/50-project2.rules
+    owner: root
+    group: root
+    mode: '0640'
+    backup: true
+
+- name: Enable and start auditd
+  ansible.builtin.service:
+    name: auditd
+    enabled: true
+    state: started
+  when: not ansible_check_mode
+
+- name: Load persistent audit rules
+  ansible.builtin.command:
+    argv:
+      - /usr/sbin/augenrules
+      - --load
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Read kernel audit status
+  ansible.builtin.command: /usr/sbin/auditctl -s
+  register: audit_status
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Read loaded audit rules
+  ansible.builtin.command: /usr/sbin/auditctl -l
+  register: audit_rules
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Verify audit subsystem is enabled
+  ansible.builtin.assert:
+    that:
+      - "'enabled 1' in audit_status.stdout or 'enabled 2' in audit_status.stdout"
+    fail_msg: "Kernel audit subsystem is not enabled."
+    success_msg: "Kernel audit subsystem is enabled."
+  when: not ansible_check_mode
+
+- name: Verify critical audit rules are loaded
+  ansible.builtin.assert:
+    that:
+      - "'identity' in audit_rules.stdout"
+      - "'sshd' in audit_rules.stdout"
+      - "'privileged' in audit_rules.stdout"
+      - "'modules' in audit_rules.stdout"
+    fail_msg: "One or more required Project 2 audit rules are missing."
+    success_msg: "Required Project 2 audit rules are loaded."
+  when: not ansible_check_mode

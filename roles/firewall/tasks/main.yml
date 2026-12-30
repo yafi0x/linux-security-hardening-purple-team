@@ -1,0 +1,87 @@
+---
+- name: Verify expected Ansible target
+  ansible.builtin.assert:
+    that:
+      - ansible_facts["distribution"] == "Ubuntu"
+      - ansible_facts["architecture"] == "x86_64"
+      - ansible_host == project2_expected_target_ip
+    fail_msg: "Unexpected target. Refusing to configure firewall."
+
+- name: Install UFW
+  ansible.builtin.package:
+    name: ufw
+    state: present
+
+- name: Enable IPv6 support in UFW
+  ansible.builtin.lineinfile:
+    path: /etc/default/ufw
+    regexp: '^IPV6='
+    line: "IPV6={{ 'yes' if firewall_enable_ipv6 else 'no' }}"
+    backup: true
+
+- name: Set default incoming policy to deny
+  community.general.ufw:
+    direction: incoming
+    policy: deny
+
+- name: Set default outgoing policy to deny
+  community.general.ufw:
+    direction: outgoing
+    policy: deny
+
+- name: Configure explicit firewall rules
+  community.general.ufw:
+    rule: "{{ item.rule }}"
+    direction: "{{ item.direction | default(omit) }}"
+    interface_in: "{{ item.interface_in | default(omit) }}"
+    interface_out: "{{ item.interface_out | default(omit) }}"
+    from_ip: "{{ item.from_ip | default(omit) }}"
+    to_ip: "{{ item.to_ip | default(omit) }}"
+    port: "{{ item.port | default(omit) }}"
+    proto: "{{ item.proto | default(omit) }}"
+  loop: "{{ firewall_rules }}"
+  loop_control:
+    label: "{{ item }}"
+
+- name: Allow SSH from Kali on the lab interface only
+  community.general.ufw:
+    rule: allow
+    interface_in: "{{ firewall_ssh_interface }}"
+    from_ip: "{{ firewall_ssh_source }}"
+    port: "{{ firewall_ssh_port }}"
+    proto: "{{ firewall_ssh_protocol }}"
+
+- name: Enable UFW after installing firewall rules
+  community.general.ufw:
+    state: enabled
+  when: not ansible_check_mode
+
+- name: Read UFW status
+  ansible.builtin.command:
+    argv:
+      - ufw
+      - status
+      - verbose
+  register: firewall_status
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Verify firewall policy and required rules
+  ansible.builtin.assert:
+    that:
+      - "'Status: active' in firewall_status.stdout"
+      - "'deny (incoming)' in firewall_status.stdout"
+      - "'deny (outgoing)' in firewall_status.stdout"
+      - "'disabled (routed)' in firewall_status.stdout"
+      - "firewall_ssh_source in firewall_status.stdout"
+      - "firewall_ssh_interface in firewall_status.stdout"
+      - "'22/tcp' in firewall_status.stdout"
+      - "'ALLOW IN' in firewall_status.stdout"
+      - "'ALLOW OUT' in firewall_status.stdout"
+      - "'53' in firewall_status.stdout"
+      - "'123/udp' in firewall_status.stdout"
+      - "'80/tcp' in firewall_status.stdout"
+      - "'443/tcp' in firewall_status.stdout"
+    fail_msg: "UFW validation failed. Review the firewall status and rules."
+    success_msg: "UFW is active with default-deny policies and required exceptions."
+  when: not ansible_check_mode

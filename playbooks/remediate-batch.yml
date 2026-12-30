@@ -1,0 +1,250 @@
+---
+- name: Project 2 - Broad CIS remediation batch
+  hosts: ubuntu_test
+  become: true
+
+  tasks:
+
+    # 1. Network and kernel hardening
+    - name: Deploy CIS sysctl settings
+      ansible.builtin.copy:
+        dest: /etc/sysctl.d/99-project2-cis.conf
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          net.ipv4.conf.all.log_martians = 1
+          net.ipv4.conf.default.log_martians = 1
+          net.ipv4.conf.all.rp_filter = 2
+          net.ipv4.conf.default.rp_filter = 2
+          net.ipv4.tcp_syncookies = 1
+          net.ipv4.ip_forward = 0
+          net.ipv6.conf.all.accept_ra = 0
+          net.ipv6.conf.default.accept_ra = 0
+          net.ipv6.conf.all.accept_source_route = 0
+          net.ipv6.conf.default.accept_source_route = 0
+          net.ipv6.conf.all.forwarding = 0
+          fs.suid_dumpable = 0
+      notify: Reload sysctl
+
+    # 2. Secure shared memory
+    - name: Persist secure shared memory mount
+      ansible.posix.mount:
+        path: /dev/shm
+        src: tmpfs
+        fstype: tmpfs
+        opts: defaults,nosuid,nodev,noexec,mode=1777
+        state: mounted
+
+    - name: Remount shared memory securely
+      ansible.builtin.command:
+        argv:
+          - mount
+          - -o
+          - remount,nosuid,nodev,noexec,mode=1777
+          - /dev/shm
+      changed_when: false
+
+    # 3. Disable unnecessary kernel modules
+    - name: Disable unnecessary kernel modules
+      ansible.builtin.copy:
+        dest: /etc/modprobe.d/project2-cis-blacklist.conf
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          install cramfs /bin/false
+          blacklist cramfs
+          install freevxfs /bin/false
+          blacklist freevxfs
+          install hfs /bin/false
+          blacklist hfs
+          install hfsplus /bin/false
+          blacklist hfsplus
+          install jffs2 /bin/false
+          blacklist jffs2
+          install usb-storage /bin/false
+          blacklist usb-storage
+
+    # 4. Cron permissions
+    - name: Restrict cron directory permissions
+      ansible.builtin.file:
+        path: "{{ item }}"
+        owner: root
+        group: root
+        mode: '0700'
+      loop:
+        - /etc/cron.d
+        - /etc/cron.daily
+        - /etc/cron.hourly
+        - /etc/cron.monthly
+        - /etc/cron.weekly
+
+    - name: Restrict crontab permissions
+      ansible.builtin.file:
+        path: /etc/crontab
+        owner: root
+        group: root
+        mode: '0600'
+
+    # 5. SSH configuration permissions
+    - name: Restrict SSH configuration permissions
+      ansible.builtin.file:
+        path: /etc/ssh/sshd_config
+        owner: root
+        group: root
+        mode: '0600'
+
+    - name: Validate SSH daemon configuration
+      ansible.builtin.command: /usr/sbin/sshd -t
+      changed_when: false
+
+    # 6. Login banner
+    - name: Configure CIS login banner
+      ansible.builtin.copy:
+        dest: /etc/issue
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          Authorized access only.
+          Unauthorized use of this system is prohibited.
+          Activity may be monitored and recorded.
+
+    # 7. Password quality
+    - name: Enforce password quality for root
+      ansible.builtin.lineinfile:
+        path: /etc/pam.d/common-password
+        regexp: '^password\s+requisite\s+pam_pwquality\.so'
+        line: 'password requisite pam_pwquality.so retry=3 enforce_for_root'
+
+    - name: Set maximum password sequence
+      ansible.builtin.lineinfile:
+        path: /etc/security/pwquality.conf
+        regexp: '^\s*#?\s*maxsequence\s*='
+        line: 'maxsequence = 3'
+
+    # 8. Login defaults and umask
+    - name: Set login default umask
+      ansible.builtin.lineinfile:
+        path: /etc/login.defs
+        regexp: '^\s*UMASK\s+'
+        line: 'UMASK 027'
+
+    - name: Set shell umask in system profiles
+      ansible.builtin.lineinfile:
+        path: "{{ item }}"
+        line: 'umask 027'
+        state: present
+      loop:
+        - /etc/profile
+        - /etc/bash.bashrc
+
+    # 9. Automatic session timeout
+    - name: Configure automatic shell timeout
+      ansible.builtin.copy:
+        dest: /etc/profile.d/99-project2-timeout.sh
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          TMOUT=900
+          readonly TMOUT
+          export TMOUT
+
+    # 10. Existing non-root account password aging
+    - name: Apply password aging to lab account
+      ansible.builtin.command:
+        argv:
+          - chage
+          - -m
+          - '1'
+          - -M
+          - '365'
+          - -W
+          - '7'
+          - -I
+          - '45'
+          - "{{ ansible_user }}"
+      changed_when: false
+
+    # 11. Sudo reauthentication
+    - name: Require sudo password for every command
+      ansible.builtin.lineinfile:
+        path: /etc/sudoers.d/99-project2-hardening
+        regexp: '^Defaults\s+timestamp_timeout='
+        line: 'Defaults timestamp_timeout=0'
+        validate: '/usr/sbin/visudo -cf %s'
+
+    # 12. Journald forwarding
+    - name: Create journald drop-in directory
+      ansible.builtin.file:
+        path: /etc/systemd/journald.conf.d
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Enable journald forwarding to syslog
+      ansible.builtin.copy:
+        dest: /etc/systemd/journald.conf.d/99-project2.conf
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          [Journal]
+          ForwardToSyslog=yes
+      notify: Restart journald
+
+    # 13. Disable Apport
+    - name: Disable Apport
+      ansible.builtin.copy:
+        dest: /etc/default/apport
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          enabled=0
+
+    # 14. Disable user core dumps
+    - name: Disable user core dumps
+      ansible.builtin.copy:
+        dest: /etc/security/limits.d/99-project2-coredumps.conf
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          * hard core 0
+          root hard core 0
+
+    # 15. Remove unnecessary packages
+    - name: Remove unnecessary network packages
+      ansible.builtin.apt:
+        name:
+          - tnftp
+          - inetutils-telnet
+          - telnet
+          - rsync
+          - apport
+        state: absent
+        purge: false
+        autoremove: false
+        update_cache: false
+
+    # 16. Restrict at scheduling
+    - name: Create restricted at.allow file
+      ansible.builtin.copy:
+        dest: /etc/at.allow
+        content: ''
+        owner: root
+        group: root
+        mode: '0600'
+
+  handlers:
+    - name: Reload sysctl
+      ansible.builtin.command: sysctl --system
+
+    - name: Restart journald
+      ansible.builtin.systemd:
+        name: systemd-journald
+        state: restarted

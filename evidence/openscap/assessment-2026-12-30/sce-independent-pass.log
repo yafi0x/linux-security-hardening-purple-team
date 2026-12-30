@@ -1,0 +1,198 @@
++ FILES_NOT_MANAGED_BY_PACKAGES=("/etc/sysctl.conf" "/etc/sysctl.d/*.conf" "/usr/local/lib/sysctl.d/*.conf" "/run/sysctl.d/*.conf")
++ FILES_MANAGED_BY_PACKAGES=("/usr/lib/sysctl.d/*.conf")
++ FILES_NOT_MANAGED_BY_PACKAGES+=("/etc/ufw/sysctl.conf")
++ expected_value=0
++ check_sysctl_configuration net.ipv4.conf.all.accept_redirects 0
++ local sysctlvar=net.ipv4.conf.all.accept_redirects
++ local expected_value=0
++ local value_regex=
++ regex='^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*'
++ pass_if_set_correctly '/etc/sysctl.conf /etc/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /run/sysctl.d/*.conf /etc/ufw/sysctl.conf' '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' 0 ''
++ local 'filelist=/etc/sysctl.conf /etc/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /run/sysctl.d/*.conf /etc/ufw/sysctl.conf'
++ local 'regex=^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*'
++ local expected_value=0
++ local value_regex=
++ local found=0
++ for files in $filelist
++ [[ -e /etc/sysctl.conf ]]
++ IFS=
++ read -r found_value
+++ grep -P '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/sysctl.conf
+++ sed -E 's/^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*/\1/'
++ for files in $filelist
++ [[ -e /etc/sysctl.d/10-bufferbloat.conf ]]
++ IFS=
++ read -r found_value
+++ grep -P '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/sysctl.d/10-bufferbloat.conf
+++ sed -E 's/^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*/\1/'
++ for files in $filelist
++ [[ -e /etc/sysctl.d/10-console-messages.conf ]]
++ IFS=
++ read -r found_value
+++ grep -P '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/sysctl.d/10-console-messages.conf
+++ sed -E 's/^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*/\1/'
++ for files in $filelist
++ [[ -e /etc/sysctl.d/10-ipv6-privacy.conf ]]
++ IFS=
++ read -r found_value
+++ sed -E 's/^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*/\1/'
+++ grep -P '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/sysctl.d/10-ipv6-privacy.conf
++ for files in $filelist
++ [[ -e /etc/sysctl.d/10-kernel-hardening.conf ]]
++ IFS=
++ read -r found_value
+++ grep -P '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/sysctl.d/10-kernel-hardening.conf
+++ sed -E 's/^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*/\1/'
++ for files in $filelist
++ [[ -e /etc/sysctl.d/10-magic-sysrq.conf ]]
++ IFS=
++ read -r found_value
+++ grep -P '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/sysctl.d/10-magic-sysrq.conf
+++ sed -E 's/^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*/\1/'
++ for files in $filelist
++ [[ -e /etc/sysctl.d/10-map-count.conf ]]
++ IFS=
++ read -r found_value
+++ grep -P '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/sysctl.d/10-map-count.conf
+++ sed -E 's/^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*/\1/'
++ for files in $filelist
++ [[ -e /etc/sysctl.d/10-network-security.conf ]]
++ IFS=
++ read -r found_value
+++ grep -P '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/sysctl.d/10-network-security.conf
+++ sed -E 's/^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*/\1/'
++ for files in $filelist
++ [[ -e /etc/sysctl.d/10-ptrace.conf ]]
++ IFS=
++ read -r found_value
+++ grep -P '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/sysctl.d/10-ptrace.conf
+++ sed -E 's/^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*/\1/'
++ for files in $filelist
++ [[ -e /etc/sysctl.d/10-zeropage.conf ]]
++ IFS=
++ read -r found_value
+++ grep -P '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/sysctl.d/10-zeropage.conf
+++ sed -E 's/^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*/\1/'
++ for files in $filelist
++ [[ -e /etc/sysctl.d/70-project2-kernel-hardening.conf ]]
++ IFS=
++ read -r found_value
+++ grep -P '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/sysctl.d/70-project2-kernel-hardening.conf
+++ sed -E 's/^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*/\1/'
++ [[ -n 0 ]]
++ [[ -n '' ]]
++ [[ 0 == \0 ]]
++ found=1
++ IFS=
++ read -r found_value
++ for files in $filelist
++ [[ -e /etc/sysctl.d/99-project2-cis.conf ]]
++ IFS=
++ read -r found_value
+++ grep -P '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/sysctl.d/99-project2-cis.conf
+++ sed -E 's/^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*/\1/'
++ for files in $filelist
++ [[ -e /etc/sysctl.d/99-sysctl.conf ]]
++ IFS=
++ read -r found_value
+++ grep -P '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/sysctl.d/99-sysctl.conf
+++ sed -E 's/^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*/\1/'
++ for files in $filelist
++ [[ -e /etc/sysctl.d/99zzz-project2-cis-final.conf ]]
++ IFS=
++ read -r found_value
+++ grep -P '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/sysctl.d/99zzz-project2-cis-final.conf
+++ sed -E 's/^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*/\1/'
++ for files in $filelist
++ [[ -e /usr/local/lib/sysctl.d/*.conf ]]
++ continue
++ for files in $filelist
++ [[ -e /run/sysctl.d/*.conf ]]
++ continue
++ for files in $filelist
++ [[ -e /etc/ufw/sysctl.conf ]]
++ IFS=
++ read -r found_value
+++ grep -P '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/ufw/sysctl.conf
+++ sed -E 's/^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*/\1/'
++ [[ -n 0 ]]
++ [[ -n '' ]]
++ [[ 0 == \0 ]]
++ found=1
++ IFS=
++ read -r found_value
++ [[ 1 == 1 ]]
++ return 0
++ set_correctly_in_not_managed=0
++ pass_if_missing '/etc/sysctl.conf /etc/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /run/sysctl.d/*.conf /etc/ufw/sysctl.conf' '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*'
++ local 'filelist=/etc/sysctl.conf /etc/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /run/sysctl.d/*.conf /etc/ufw/sysctl.conf'
++ local 'regex=^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*'
++ for files in $filelist
++ [[ -e /etc/sysctl.conf ]]
++ grep -qP '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/sysctl.conf
++ for files in $filelist
++ [[ -e /etc/sysctl.d/10-bufferbloat.conf ]]
++ grep -qP '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/sysctl.d/10-bufferbloat.conf
++ for files in $filelist
++ [[ -e /etc/sysctl.d/10-console-messages.conf ]]
++ grep -qP '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/sysctl.d/10-console-messages.conf
++ for files in $filelist
++ [[ -e /etc/sysctl.d/10-ipv6-privacy.conf ]]
++ grep -qP '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/sysctl.d/10-ipv6-privacy.conf
++ for files in $filelist
++ [[ -e /etc/sysctl.d/10-kernel-hardening.conf ]]
++ grep -qP '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/sysctl.d/10-kernel-hardening.conf
++ for files in $filelist
++ [[ -e /etc/sysctl.d/10-magic-sysrq.conf ]]
++ grep -qP '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/sysctl.d/10-magic-sysrq.conf
++ for files in $filelist
++ [[ -e /etc/sysctl.d/10-map-count.conf ]]
++ grep -qP '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/sysctl.d/10-map-count.conf
++ for files in $filelist
++ [[ -e /etc/sysctl.d/10-network-security.conf ]]
++ grep -qP '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/sysctl.d/10-network-security.conf
++ for files in $filelist
++ [[ -e /etc/sysctl.d/10-ptrace.conf ]]
++ grep -qP '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/sysctl.d/10-ptrace.conf
++ for files in $filelist
++ [[ -e /etc/sysctl.d/10-zeropage.conf ]]
++ grep -qP '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/sysctl.d/10-zeropage.conf
++ for files in $filelist
++ [[ -e /etc/sysctl.d/70-project2-kernel-hardening.conf ]]
++ grep -qP '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /etc/sysctl.d/70-project2-kernel-hardening.conf
++ return 1
++ missing_in_not_managed=1
++ pass_if_set_correctly '/usr/lib/sysctl.d/*.conf' '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' 0 ''
++ local 'filelist=/usr/lib/sysctl.d/*.conf'
++ local 'regex=^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*'
++ local expected_value=0
++ local value_regex=
++ local found=0
++ for files in $filelist
++ [[ -e /usr/lib/sysctl.d/10-apparmor.conf ]]
++ IFS=
++ read -r found_value
+++ grep -P '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /usr/lib/sysctl.d/10-apparmor.conf
+++ sed -E 's/^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*/\1/'
++ for files in $filelist
++ [[ -e /usr/lib/sysctl.d/50-pid-max.conf ]]
++ IFS=
++ read -r found_value
+++ grep -P '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /usr/lib/sysctl.d/50-pid-max.conf
+++ sed -E 's/^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*/\1/'
++ for files in $filelist
++ [[ -e /usr/lib/sysctl.d/99-protect-links.conf ]]
++ IFS=
++ read -r found_value
+++ grep -P '^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*' /usr/lib/sysctl.d/99-protect-links.conf
+++ sed -E 's/^\s*net.ipv4.conf.all.accept_redirects\s*=\s*(.*\S)\s*/\1/'
++ [[ 0 == 1 ]]
++ return 1
++ set_correctly_in_managed=1
++ [[ 0 == 0 ]]
++ return 0
++ [[ 0 == 0 ]]
+++ sysctl -n net.ipv4.conf.all.accept_redirects
++ runtime_value=0
++ [[ 0 == \0 ]]
++ exit 101

@@ -1,0 +1,6 @@
+---
+- name: Apply Project 2 filesystem hardening
+  hosts: ubuntu_test
+  become: true
+  roles:
+    - filesystems

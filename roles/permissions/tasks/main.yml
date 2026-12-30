@@ -1,0 +1,83 @@
+---
+- name: Verify expected Ansible target
+  ansible.builtin.assert:
+    that:
+      - ansible_facts["distribution"] == "Ubuntu"
+      - ansible_facts["architecture"] == "x86_64"
+      - ansible_host == project2_expected_target_ip
+    fail_msg: "Unexpected target. Refusing to configure permissions."
+
+- name: Ensure cron allowlist permits root only
+  ansible.builtin.copy:
+    dest: /etc/cron.allow
+    content: "root\n"
+    owner: root
+    group: crontab
+    mode: '0640'
+    backup: true
+
+- name: Secure user shell initialization files
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: file
+    owner: "{{ permissions_target_user }}"
+    group: "{{ permissions_target_group }}"
+    mode: '0600'
+  loop: "{{ permissions_user_init_files }}"
+
+- name: Inspect root PATH directories
+  ansible.builtin.stat:
+    path: "{{ item }}"
+    follow: true
+  loop: "{{ permissions_root_path_directories }}"
+  register: root_path_stats
+
+- name: Verify root PATH directories are secure
+  ansible.builtin.assert:
+    that:
+      - item.stat.exists
+      - item.stat.isdir
+      - item.stat.uid == 0
+      - item.stat.mode[2] not in ['2', '3', '6', '7']
+      - item.stat.mode[3] not in ['2', '3', '6', '7']
+    fail_msg: >-
+      Root PATH directory {{ item.item }} is missing, not a directory,
+      not root-owned, or group/world-writable.
+    success_msg: "Root PATH directory {{ item.item }} is secure."
+  loop: "{{ root_path_stats.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+
+- name: Verify cron allowlist content and permissions
+  ansible.builtin.stat:
+    path: /etc/cron.allow
+  register: cron_allow_stat
+  when: not ansible_check_mode
+
+- name: Assert cron allowlist is correctly configured
+  ansible.builtin.assert:
+    that:
+      - cron_allow_stat.stat.exists
+      - cron_allow_stat.stat.uid == 0
+      - cron_allow_stat.stat.gr_name == "crontab"
+      - cron_allow_stat.stat.mode == "0640"
+    fail_msg: "Cron allowlist ownership or permissions are incorrect."
+    success_msg: "Cron allowlist ownership and permissions are correct."
+  when: not ansible_check_mode
+
+- name: Read cron allowlist content
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/cat
+      - /etc/cron.allow
+  register: cron_allow_content
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Verify only root is permitted to use cron
+  ansible.builtin.assert:
+    that:
+      - cron_allow_content.stdout_lines == ["root"]
+    fail_msg: "Cron allowlist does not contain exactly root."
+    success_msg: "Cron allowlist restricts user crontabs to root."
+  when: not ansible_check_mode

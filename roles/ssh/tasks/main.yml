@@ -1,0 +1,64 @@
+---
+- name: Verify SSH target account
+  ansible.builtin.assert:
+    that:
+      - ansible_user == project2_expected_user
+    fail_msg: "Unexpected SSH account. Refusing SSH hardening."
+
+- name: Ensure SSH service is installed
+  ansible.builtin.package:
+    name: openssh-server
+    state: present
+
+- name: Ensure SSH service is enabled and running
+  ansible.builtin.service:
+    name: ssh
+    enabled: true
+    state: started
+
+- name: Install SSH warning banner
+  ansible.builtin.copy:
+    dest: /etc/issue.net
+    content: |
+      Authorized access only.
+      Activity may be monitored and recorded.
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Install SSH hardening configuration
+  ansible.builtin.template:
+    src: 00-project2-hardening.conf.j2
+    dest: /etc/ssh/sshd_config.d/00-project2-hardening.conf
+    owner: root
+    group: root
+    mode: '0600'
+    backup: true
+  notify: Reload SSH
+
+- name: Validate SSH configuration before reload
+  ansible.builtin.command: /usr/sbin/sshd -t
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Apply validated SSH configuration
+  ansible.builtin.meta: flush_handlers
+
+- name: Read effective SSH configuration
+  ansible.builtin.command: /usr/sbin/sshd -T
+  register: ssh_effective
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Verify SSH security settings
+  ansible.builtin.assert:
+    that:
+      - "'pubkeyauthentication yes' in ssh_effective.stdout_lines"
+      - "'passwordauthentication no' in ssh_effective.stdout_lines"
+      - "'kbdinteractiveauthentication no' in ssh_effective.stdout_lines"
+      - "'permitrootlogin no' in ssh_effective.stdout_lines"
+      - "'permitemptypasswords no' in ssh_effective.stdout_lines"
+      - "'loglevel VERBOSE' in ssh_effective.stdout_lines"
+    fail_msg: "One or more SSH hardening settings did not take effect."
+    success_msg: "All selected SSH security settings are effective."
+  when: not ansible_check_mode

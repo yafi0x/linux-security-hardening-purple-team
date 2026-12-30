@@ -1,0 +1,4 @@
+----
+type=USER_LOGIN msg=audit(12/30/2026 07:00:21.984:597) : pid=1521 uid=root auid=unset ses=unset subj=unconfined msg='op=login acct=(invalid user) exe=/usr/sbin/sshd hostname=? addr=192.168.56.20 terminal=sshd res=failed' 
+----
+type=USER_LOGIN msg=audit(12/30/2026 07:00:21.985:598) : pid=1521 uid=root auid=unset ses=unset subj=unconfined msg='op=login acct=(invalid user) exe=/usr/sbin/sshd hostname=? addr=192.168.56.20 terminal=sshd res=failed' 

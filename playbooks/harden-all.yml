@@ -1,0 +1,25 @@
+---
+- name: Apply complete Project 2 security hardening
+  hosts: ubuntu_test
+  become: true
+  gather_facts: true
+
+  roles:
+    - ssh
+    - audit
+    - firewall
+    - fail2ban
+    - sysctl
+    - apparmor
+    - permissions
+    - pam
+    - grub
+    - sudo
+    - aide
+    - filesystems
+
+- name: Apply additional CIS benchmark fixes
+  hosts: ubuntu_test
+  become: true
+  roles:
+    - benchmark_fixes

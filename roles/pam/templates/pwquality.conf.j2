@@ -1,0 +1,18 @@
+# Project 2 - Password quality policy
+# Managed by Ansible
+
+minlen = {{ pam_password_minlen }}
+minclass = {{ pam_password_minclass }}
+maxrepeat = {{ pam_password_maxrepeat }}
+dictcheck = {{ pam_password_dictcheck }}
+enforcing = {{ pam_password_enforcing }}
+difok = {{ pam_password_difok }}
+
+dcredit = {{ pam_password_dcredit }}
+lcredit = {{ pam_password_lcredit }}
+ucredit = {{ pam_password_ucredit }}
+ocredit = {{ pam_password_ocredit }}
+
+# Additional password quality restrictions
+maxsequence = 3
+enforce_for_root
