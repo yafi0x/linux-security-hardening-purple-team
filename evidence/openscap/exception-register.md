@@ -13,10 +13,9 @@
 - Errors: 0
 - Not applicable: 49
 - Not checked: 0
-- Not selected: 242
 - Remaining rule severity: Medium (all six)
 
-**Published assessment:** The authoritative assessment is the completed 30 December 2026 run. It records 352 passed, 6 failed, 49 not applicable, and 242 not selected.
+**Published assessment:** The authoritative assessment is the completed 30 December 2026 run. The retained console log records 352 passed, 6 failed, and 49 not applicable.
 
 **SCE rule handling:** The rule `sysctl_net_ipv4_conf_all_accept_redirects` was excluded using `--skip-rule` after its SCE integration stalled during the full assessment. It is recorded as `notselected`, not as a passing benchmark result. The embedded SCE check was subsequently executed independently and returned its configured PASS code (101), confirming the expected configuration and runtime value. This independent result does not change the benchmark result. The earlier 29 December assessment had recorded this rule as passing; that result is superseded by the 30 December assessment.
 
