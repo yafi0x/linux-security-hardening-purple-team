@@ -46,7 +46,8 @@ Fail2ban validation was captured across two separate test sequences.
 
 **First sequence — temporary ban and automatic unban**
 
-Three invalid-user SSH attempts from the Kali host (`192.168.56.20`) were recorded on the Ubuntu target. Fail2ban detected the attempts and temporarily banned the source IP through UFW. The recorded Fail2ban events show the ban at 08:25:45 UTC and automatic unban at 08:26:44 UTC on 30 December 2026.
+Three invalid-user SSH attempts from the Kali host (`192.168.56.20`) were recorded on the Ubuntu target. Fail2ban detected the attempts and temporarily banned the source IP through UFW.
+The recorded Fail2ban events show the ban at 08:25:45 UTC and automatic unban at 08:26:44 UTC on 30 December 2026.
 
 **Second sequence — subsequent blocking verification**
 
@@ -60,20 +61,22 @@ Evidence:
 - [Fail2ban status](evidence/validation/fail2ban-ssh/fail2ban-status.txt)
 - [SSH failure events](evidence/validation/fail2ban-ssh/ssh-failures.txt)
 
-**Scope:** Validation demonstrates SSH authentication event collection, cross-source correlation, and automated repeated-failure detection with Fail2ban. Three invalid-user attempts triggered a temporary UFW block of the Kali source IP, followed by automatic unban. SIEM integration, centralized alerting and full incident response are outside this lab's scope.
+**Scope:** Validation demonstrates SSH authentication event collection, cross-source correlation, and automated repeated-failure detection with Fail2ban.
+
+Three invalid-user attempts triggered a temporary UFW block of the Kali source IP, followed by automatic unban. SIEM integration, centralized alerting and full incident response are outside this lab's scope.
 
 ## Benchmark Results
 
-**Benchmark:** CIS Ubuntu Linux 24.04 LTS Level 1 Server  
-**Scanner:** OpenSCAP 1.3.9  
-**Security content:** SCAP Security Guide 0.1.84  
+**Benchmark:** CIS Ubuntu Linux 24.04 LTS Level 1 Server
+**Scanner:** OpenSCAP 1.3.9
+**Security content:** SCAP Security Guide 0.1.84
 **Assessment:** Privileged evaluation
 
-| Pass | Fail | Error | Not applicable | Not checked | Not selected |
-|---:|---:|---:|---:|---:|---:|
-| 352 | 6 | 0 | 49 | 0 | 242 |
+| Pass | Fail | Error | Not applicable |
+|---:|---:|---:|---:|
+| 352 | 6 | 0 | 49 |
 
-The 242 not-selected results are taken from the completed 30 December 2026 assessment summary. The retained console log independently records 407 evaluated results: 352 passed, 6 failed, and 49 not applicable.
+The retained console log records 407 evaluated results: 352 passed, 6 failed, and 49 not applicable.
 
 The applicable pass rate is calculated from passed and failed results only:
 
@@ -82,13 +85,17 @@ The applicable pass rate is calculated from passed and failed results only:
 
 **AppArmor evidence date:** The profile-state and unconfined-profile inventories were captured on 29 December 2026. They document that system-state snapshot and are not a 30 December remeasurement.
 
-**Published assessment:** The authoritative assessment is the completed 30 December 2026 run. It records 352 passed, 6 failed, 49 not applicable, and 242 not selected. The applicable-rule pass rate is 98.32%.
+**Published assessment:** The authoritative assessment is the completed 30 December 2026 run. The retained console log records 352 passed, 6 failed, and 49 not applicable. The applicable-rule pass rate is 98.32%.
 
-**SCE rule handling:** The rule `sysctl_net_ipv4_conf_all_accept_redirects` was excluded using `--skip-rule` after its SCE integration stalled during the full assessment. It is recorded as `notselected`, not as a passing benchmark result. The embedded SCE check was subsequently executed independently and returned its configured PASS code (101), confirming the expected configuration and runtime value. This independent result does not change the benchmark result. The earlier 29 December assessment had recorded this rule as passing; that result is superseded by the 30 December assessment.
+**SCE rule handling:** The rule `sysctl_net_ipv4_conf_all_accept_redirects` was excluded using `--skip-rule` after its SCE integration stalled during the full assessment.
+It is recorded as `notselected`, not as a passing benchmark result. The embedded SCE check was subsequently executed independently and returned its configured PASS code (101), confirming the expected configuration and runtime value.
+This independent result does not change the benchmark result. The earlier 29 December assessment had recorded this rule as passing; that result is superseded by the 30 December assessment.
 
-**Exit status:** OpenSCAP returned status 2 because the completed assessment contains six failed rules and zero unknown results. This is the compliance-evaluation result, not a scan execution failure. The six failed checks are documented as exceptions.
+**Exit status:** OpenSCAP returned status 2 because the completed assessment contains six failed rules and zero unknown results. This is the compliance-evaluation result, not a scan execution failure.
+The six failed checks are documented as exceptions.
 
-**Published evidence:** [OpenSCAP console log](evidence/openscap/assessment-2026-12-30/oscap-console.log) · [Independent SCE check](evidence/openscap/assessment-2026-12-30/sce-independent-pass.log). The raw XML, ARF and HTML reports are intentionally not included in this public release because the original reports contained sensitive system authentication data.
+**Published evidence:** [OpenSCAP console log](evidence/openscap/assessment-2026-12-30/oscap-console.log) · [Independent SCE check](evidence/openscap/assessment-2026-12-30/sce-independent-pass.log). The raw XML, ARF and HTML reports
+are intentionally not included in this public release because the original reports contained sensitive system authentication data.
 
 **Applicable-rule pass rate:**
 
@@ -239,7 +246,8 @@ In the editor opened by Ansible Vault, add the generated hash:
 vault_grub_password_hash: 'PASTE_THE_GENERATED_PBKDF2_HASH_HERE'
 ```
 
-Save and close the editor. Choose and retain a strong Ansible Vault password. Do not commit a plaintext vault file, the Vault password, or the generated hash outside the encrypted vault file. The encrypted `vault.yml` is excluded from Git.
+Save and close the editor.
+Choose and retain a strong Ansible Vault password. Do not commit a plaintext vault file, the Vault password, or the generated hash outside the encrypted vault file. The encrypted `vault.yml` is excluded from Git.
 
 ### 5. Validate and apply
 
@@ -256,7 +264,9 @@ ansible-playbook playbooks/harden-all.yml --check --ask-vault-pass -K
 ansible-playbook playbooks/harden-all.yml --ask-vault-pass -K
 ```
 
-Ansible prompts for the Vault password and the target's sudo password. Review the playbook and adapt role defaults and firewall allowances before using this lab configuration on a different host. The `benchmark_fixes` role also blocks the `usb-storage` kernel module; this can prevent USB mass-storage devices from working. Remove or adapt that control if removable storage is required. The published inventory example reflects the original isolated VirtualBox lab, not a universal production configuration.
+Ansible prompts for the Vault password and the target's sudo password. Review the playbook and adapt role defaults and firewall allowances before using this lab configuration on a different host.
+The `benchmark_fixes` role also blocks the `usb-storage` kernel module; this can prevent USB mass-storage devices from working.
+Remove or adapt that control if removable storage is required. The published inventory example reflects the original isolated VirtualBox lab, not a universal production configuration.
 
 ## Limitations and Next Steps
 
