@@ -1,12 +1,12 @@
 # Linux Security Hardening & Purple Team Validation
 
-I hardened an Ubuntu Server 24.04 lab host with Ansible, tested its SSH service from Kali, validated automated SSH failure detection and firewall blocking, traced authentication attempts in host logs, and assessed the system against the CIS Level 1 Server benchmark.
+This project demonstrates a practical purple team workflow: I hardened an Ubuntu Server 24.04 lab host with Ansible, tested its SSH service from Kali, validated automated SSH failure detection and firewall blocking, traced authentication attempts in host logs, and assessed the system against the CIS Level 1 Server benchmark.
 
 ## Highlights
 
 - **Attack-to-log correlation:** SSH authentication scenarios traced from Kali to Ubuntu security records.
 - **Automated SSH detection:** Fail2ban detected three invalid-user attempts and triggered a temporary UFW block, followed by automatic unban.
-- **98.32% applicable CIS pass rate:** 352 passed, 6 failed, 0 errors.
+- **98.32% applicable CIS pass rate:** 352 of 358 applicable controls passed (352 passed, 6 failed, 0 errors).
 - **Ansible validation:** syntax check passed; the latest check-mode run completed with `ok=66 changed=2 unreachable=0 failed=0 skipped=40`. The two changes are check-mode predictions, not applied changes; zero-change idempotence is not claimed for this run.
 - **Transparent risk handling:** All six failed benchmark checks are documented in the exception register.
 
@@ -80,7 +80,7 @@ The retained console log records 407 evaluated results: 352 passed, 6 failed, an
 
 The applicable pass rate is calculated from passed and failed results only:
 
-**352 / (352 + 6) × 100 = 98.32%.**
+**352 / 358 × 100 = 98.32%.** (352 passed, 6 failed; 358 applicable controls.)
 **Assessment date:** 2026-12-30
 
 **AppArmor evidence date:** The profile-state and unconfined-profile inventories were captured on 29 December 2026. They document that system-state snapshot and are not a 30 December remeasurement.
